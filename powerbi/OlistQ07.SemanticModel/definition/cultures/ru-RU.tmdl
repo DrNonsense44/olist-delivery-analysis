@@ -1,0 +1,32 @@
+cultureInfo ru-RU
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "запрос1.purchase_month": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Запрос1",
+			          "ConceptualProperty": "purchase_month"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Purchase month": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

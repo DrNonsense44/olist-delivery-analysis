@@ -1,0 +1,88 @@
+table Запрос1
+	lineageTag: 398acae1-8bdd-4d78-b629-f8ee8fff17fd
+
+	measure 'Monthly Orders' = SUM('Запрос1'[delivered_orders])
+		formatString: #,0
+		displayFolder: Monthly
+		lineageTag: 926f3dd7-6450-422f-b628-c87be63caca9
+
+	measure 'Monthly Items' = SUM('Запрос1'[items_count])
+		formatString: #,0
+		displayFolder: Monthly
+		lineageTag: 5996b458-bece-4061-b68e-da179cc8131c
+
+	measure 'Monthly Sales' = SUM('Запрос1'[product_sales])
+		formatString: "R$ "#,0.00
+		displayFolder: Monthly
+		lineageTag: 8c24777a-9d2b-46f7-82c7-aa67ef1a83e4
+
+	/// Total product sales divided by orders; not an unweighted average of monthly or daily averages.
+	measure 'Monthly Avg Order Value' = DIVIDE([Monthly Sales], [Monthly Orders])
+		formatString: "R$ "#,0.00
+		displayFolder: Monthly
+		lineageTag: 12a7f40b-8ba2-4b7f-b23d-e88c9da50fe1
+
+	column purchase_month
+		dataType: dateTime
+		formatString: yyyy-MM
+		lineageTag: 03200c84-4bd9-44c7-9321-a54430a534e4
+		summarizeBy: none
+		sourceColumn: purchase_month
+
+		variation Variation
+			isDefault
+			relationship: 439a0c86-ae66-49d0-8612-1c2cc46cc23d
+			defaultHierarchy: LocalDateTable_f27c8d5b-9690-4230-97d0-0b670f2d98da.'Иерархия дат'
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivered_orders
+		dataType: int64
+		formatString: 0
+		lineageTag: 2541be55-428a-4dd3-8307-7e348e3fd001
+		summarizeBy: sum
+		sourceColumn: delivered_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column items_count
+		dataType: int64
+		formatString: 0
+		lineageTag: f7256e51-460d-4203-bcb6-ab005c09b594
+		summarizeBy: sum
+		sourceColumn: items_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_sales
+		dataType: double
+		formatString: "R$ "#,0.00
+		lineageTag: a53fa996-1081-4e74-837d-4c1a166e20f9
+		summarizeBy: sum
+		sourceColumn: product_sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_product_value_per_order
+		dataType: double
+		formatString: "R$ "#,0.00
+		lineageTag: 22b795bc-6846-48f5-ad53-ccc7579eaca7
+		summarizeBy: none
+		sourceColumn: avg_product_value_per_order
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Запрос1 = m
+		mode: import
+		source =
+				let
+				    Источник = Value.NativeQuery(PostgreSQL.Database("localhost:5432", "olist"), "select#(lf)    date_trunc('month', orders.order_purchase_timestamp)::date as purchase_month,#(lf)    count(distinct orders.order_id) as delivered_orders,#(lf)    count(order_items.order_item_id) as items_count,#(lf)    sum(order_items.price) as product_sales,#(lf)    round(sum(order_items.price) / count(distinct orders.order_id), 2) as avg_product_value_per_order#(lf)from#(lf)    raw.orders join raw.order_items#(lf)    using(order_id)#(lf)where orders.order_purchase_timestamp >= '2017-01-01' and orders.order_purchase_timestamp < '2018-09-01' and orders.order_status = 'delivered'#(lf)group by purchase_month#(lf)ORDER BY purchase_month asc#(lf)", null, [EnableFolding=true])
+				in
+				    Источник
+
+	annotation PBI_ResultType = Table
+

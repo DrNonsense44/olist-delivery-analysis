@@ -1,0 +1,24 @@
+model Model
+	culture: ru-RU
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: ru-RU
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Запрос1","YearComparison","AnnualPeakDays"]
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table Запрос1
+ref table DateTableTemplate_2ef5c01c-6356-4620-b0e7-7e2d1d0dbd3a
+ref table LocalDateTable_f27c8d5b-9690-4230-97d0-0b670f2d98da
+ref table YearComparison
+ref table AnnualPeakDays
+ref table AnnualPeakMonths
+
+ref cultureInfo ru-RU
+

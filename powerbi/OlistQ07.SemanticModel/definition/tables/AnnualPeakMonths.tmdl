@@ -1,0 +1,56 @@
+/// Peak months derived from the existing monthly SQL results; ties retained.
+table AnnualPeakMonths
+	measure 'Peak Month Orders' = CALCULATE(MAX(AnnualPeakMonths[peak_value]), AnnualPeakMonths[peak_criterion] = "orders")
+		formatString: #,0
+
+	measure 'Peak Month Items' = CALCULATE(MAX(AnnualPeakMonths[peak_value]), AnnualPeakMonths[peak_criterion] = "items")
+		formatString: #,0
+
+	measure 'Peak Month Sales' = CALCULATE(MAX(AnnualPeakMonths[peak_value]), AnnualPeakMonths[peak_criterion] = "sales")
+		formatString: "R$ "#,0.00
+
+	column peak_criterion
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [peak_criterion]
+
+	column peak_date
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: [peak_date]
+
+	column peak_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [peak_label]
+
+	column peak_value
+		dataType: double
+		summarizeBy: none
+		sourceColumn: [peak_value]
+
+	partition AnnualPeakMonths = calculated
+		mode: import
+		source =
+			VAR Metrics = UNION(
+			SELECTCOLUMNS('Запрос1', "peak_criterion", "orders", "peak_date", 'Запрос1'[purchase_month], "peak_value", 'Запрос1'[delivered_orders]),
+			SELECTCOLUMNS('Запрос1', "peak_criterion", "items", "peak_date", 'Запрос1'[purchase_month], "peak_value", 'Запрос1'[items_count]),
+			SELECTCOLUMNS('Запрос1', "peak_criterion", "sales", "peak_date", 'Запрос1'[purchase_month], "peak_value", 'Запрос1'[product_sales])
+			)
+			VAR Winners = FILTER(
+			    Metrics,
+			    VAR RowYear = YEAR([peak_date])
+			    VAR RowCriterion = [peak_criterion]
+			    VAR RowValue = [peak_value]
+			    RETURN RowValue = MAXX(
+			        FILTER(Metrics, YEAR([peak_date]) = RowYear && [peak_criterion] = RowCriterion),
+			        [peak_value]
+			    )
+			)
+			RETURN SELECTCOLUMNS(
+			    Winners,
+			    "peak_criterion", [peak_criterion],
+			    "peak_date", [peak_date],
+			    "peak_label", FORMAT([peak_date], "yyyy-MM"),
+			    "peak_value", [peak_value]
+			)

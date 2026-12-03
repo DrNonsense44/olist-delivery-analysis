@@ -1,0 +1,90 @@
+/// Delivered orders, January-August of each year. SQL: sql/q07_yearly_sales_comparison.sql
+table YearComparison
+	lineageTag: d29c26db-f0bc-47e6-ba34-eb522baed60e
+
+	measure 'Period Orders' = SUM('YearComparison'[delivered_orders])
+		formatString: #,0
+		displayFolder: Period
+		lineageTag: e27b54d4-431e-445b-adde-9bd465ab8343
+
+	measure 'Period Items' = SUM('YearComparison'[items_count])
+		formatString: #,0
+		displayFolder: Period
+		lineageTag: 41831eb2-64f5-44d0-af5d-d13887a57991
+
+	measure 'Period Sales' = SUM('YearComparison'[product_sales])
+		formatString: "R$ "#,0.00
+		displayFolder: Period
+		lineageTag: 5a2303de-50fc-4f66-9b1c-c78d4bd15640
+
+	/// Total product sales divided by orders; not an unweighted average of monthly or daily averages.
+	measure 'Period Avg Order Value' = DIVIDE([Period Sales], [Period Orders])
+		formatString: "R$ "#,0.00
+		displayFolder: Period
+		lineageTag: bb925169-41a1-4654-9cb3-51d4ff6b616d
+
+	/// January-August 2018 compared with January-August 2017.
+	measure 'Orders Growth' = VAR Value2017 = CALCULATE([Period Orders], FILTER(ALL('YearComparison'), 'YearComparison'[purchase_year] = 2017)) VAR Value2018 = CALCULATE([Period Orders], FILTER(ALL('YearComparison'), 'YearComparison'[purchase_year] = 2018)) RETURN DIVIDE(Value2018 - Value2017, Value2017)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Year-over-year
+		lineageTag: 6ab240d6-7323-439f-af39-a56c37090e69
+
+	/// January-August 2018 compared with January-August 2017.
+	measure 'Items Growth' = VAR Value2017 = CALCULATE([Period Items], FILTER(ALL('YearComparison'), 'YearComparison'[purchase_year] = 2017)) VAR Value2018 = CALCULATE([Period Items], FILTER(ALL('YearComparison'), 'YearComparison'[purchase_year] = 2018)) RETURN DIVIDE(Value2018 - Value2017, Value2017)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Year-over-year
+		lineageTag: 44f85dfc-8007-4b48-91b0-9172b9175a22
+
+	/// January-August 2018 compared with January-August 2017.
+	measure 'Sales Growth' = VAR Value2017 = CALCULATE([Period Sales], FILTER(ALL('YearComparison'), 'YearComparison'[purchase_year] = 2017)) VAR Value2018 = CALCULATE([Period Sales], FILTER(ALL('YearComparison'), 'YearComparison'[purchase_year] = 2018)) RETURN DIVIDE(Value2018 - Value2017, Value2017)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Year-over-year
+		lineageTag: b55cad5d-9b0f-4795-beb3-b388fdb4b220
+
+	/// January-August 2018 compared with January-August 2017.
+	measure 'Avg Order Value Growth' = VAR Value2017 = CALCULATE([Period Avg Order Value], FILTER(ALL('YearComparison'), 'YearComparison'[purchase_year] = 2017)) VAR Value2018 = CALCULATE([Period Avg Order Value], FILTER(ALL('YearComparison'), 'YearComparison'[purchase_year] = 2018)) RETURN DIVIDE(Value2018 - Value2017, Value2017)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Year-over-year
+		lineageTag: f544122b-f3dc-4260-94c5-b7c2fbe2e615
+
+	column purchase_year
+		dataType: double
+		formatString: 0
+		lineageTag: fa99d1c3-f094-4fd9-8078-f14f107d6fc1
+		summarizeBy: sum
+		sourceColumn: purchase_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivered_orders
+		dataType: int64
+		formatString: #,0
+		lineageTag: d8f4336f-ed7b-4896-a56d-9a85d5d5af2b
+		summarizeBy: sum
+		sourceColumn: delivered_orders
+
+	column items_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: b5eccc0c-e961-49b6-835d-3459aaf5516b
+		summarizeBy: sum
+		sourceColumn: items_count
+
+	column product_sales
+		dataType: double
+		formatString: "R$ "#,0.00
+		lineageTag: 19e5ca02-de86-44ef-a103-94a6c388baff
+		summarizeBy: sum
+		sourceColumn: product_sales
+
+	column avg_product_value_per_order
+		dataType: double
+		formatString: "R$ "#,0.00
+		lineageTag: b9250893-0845-4e08-9cc0-ec71cfc02691
+		summarizeBy: none
+		sourceColumn: avg_product_value_per_order
+
+	partition YearComparison = m
+		mode: import
+		source = let Source = Value.NativeQuery(PostgreSQL.Database("localhost:5432", "olist"), "select extract(year from orders.order_purchase_timestamp) as purchase_year,#(lf)count(distinct orders.order_id) as delivered_orders,#(lf)count(order_items.order_item_id) as items_count,#(lf)sum(order_items.price) as product_sales,#(lf)round(sum(order_items.price) / count(distinct orders.order_id), 2) as avg_product_value_per_order#(lf)from raw.orders join raw.order_items using(order_id)#(lf)where (orders.order_purchase_timestamp >= '2017-01-01' and orders.order_purchase_timestamp < '2017-09-01' or orders.order_purchase_timestamp >= '2018-01-01' and orders.order_purchase_timestamp < '2018-09-01') and orders.order_status = 'delivered'#(lf)group by purchase_year order by purchase_year asc", null, [EnableFolding=true]) in Source
+

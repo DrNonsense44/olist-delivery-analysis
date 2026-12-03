@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "OlistQ07"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "91351fa2-ac29-4b3a-88e9-ea41a5ae6cc8"
+  }
+}

@@ -1,0 +1,60 @@
+/// Peak days across all dates in each period; ties retained.
+/// Numeric UNION ALL selections from sql/q07_peak_days_by_year_and_metric.sql.
+table AnnualPeakDays
+	measure 'Peak Day Orders' = CALCULATE(MAX(AnnualPeakDays[peak_value]), AnnualPeakDays[peak_criterion] = "orders")
+		formatString: #,0
+
+	measure 'Peak Day Items' = CALCULATE(MAX(AnnualPeakDays[peak_value]), AnnualPeakDays[peak_criterion] = "items")
+		formatString: #,0
+
+	measure 'Peak Day Sales' = CALCULATE(MAX(AnnualPeakDays[peak_value]), AnnualPeakDays[peak_criterion] = "sales")
+		formatString: "R$ "#,0.00
+
+	column peak_criterion
+		dataType: string
+		summarizeBy: none
+		sourceColumn: peak_criterion
+
+	column purchase_day
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: purchase_day
+
+	column delivered_orders
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: delivered_orders
+
+	column items_count
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: items_count
+
+	column product_sales
+		dataType: double
+		summarizeBy: none
+		sourceColumn: product_sales
+
+	column avg_product_value_per_order
+		dataType: double
+		summarizeBy: none
+		sourceColumn: avg_product_value_per_order
+
+	column peak_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: peak_label
+
+	column peak_value
+		dataType: double
+		summarizeBy: none
+		sourceColumn: peak_value
+
+	partition AnnualPeakDays = m
+		mode: import
+		source =
+			let
+			    Source = Value.NativeQuery(PostgreSQL.Database("localhost:5432", "olist"), "(select#(lf)        'orders' as peak_criterion,#(lf)        date_trunc('day', orders.order_purchase_timestamp)::date as purchase_day,#(lf)        count(distinct orders.order_id) as delivered_orders,#(lf)        count(order_items.order_item_id) as items_count,#(lf)        sum(order_items.price) as product_sales,#(lf)        round(sum(order_items.price) / count(distinct orders.order_id), 2) as avg_product_value_per_order#(lf)from#(lf)    raw.orders join raw.order_items#(lf)    using(order_id)#(lf)where orders.order_purchase_timestamp >= '2017-01-01' and orders.order_purchase_timestamp < '2018-01-01' and orders.order_status = 'delivered'#(lf)group by purchase_day#(lf)order by delivered_orders desc#(lf)fetch first 1 row with ties)#(lf)        union all#(lf)        (select#(lf)                'items' as peak_criterion,#(lf)                date_trunc('day', orders.order_purchase_timestamp)::date as purchase_day,#(lf)                count(distinct orders.order_id) as delivered_orders,#(lf)                count(order_items.order_item_id) as items_count,#(lf)                sum(order_items.price) as product_sales,#(lf)                round(sum(order_items.price) / count(distinct orders.order_id), 2) as avg_product_value_per_order#(lf)        from#(lf)            raw.orders join raw.order_items#(lf)            using(order_id)#(lf)        where orders.order_purchase_timestamp >= '2017-01-01' and orders.order_purchase_timestamp < '2018-01-01' and orders.order_status = 'delivered'#(lf)        group by purchase_day#(lf)        order by items_count desc#(lf)        fetch first 1 row with ties)#(lf)        union all#(lf)        (select#(lf)                'sales' as peak_criterion,#(lf)                date_trunc('day', orders.order_purchase_timestamp)::date as purchase_day,#(lf)                count(distinct orders.order_id) as delivered_orders,#(lf)                count(order_items.order_item_id) as items_count,#(lf)                sum(order_items.price) as product_sales,#(lf)                round(sum(order_items.price) / count(distinct orders.order_id), 2) as avg_product_value_per_order#(lf)        from#(lf)            raw.orders join raw.order_items#(lf)            using(order_id)#(lf)        where orders.order_purchase_timestamp >= '2017-01-01' and orders.order_purchase_timestamp < '2018-01-01' and orders.order_status = 'delivered'#(lf)        group by purchase_day#(lf)        order by product_sales desc#(lf)        fetch first 1 row with ties)#(lf)        union all#(lf)        (select#(lf)                'orders' as peak_criterion,#(lf)                date_trunc('day', orders.order_purchase_timestamp)::date as purchase_day,#(lf)                count(distinct orders.order_id) as delivered_orders,#(lf)                count(order_items.order_item_id) as items_count,#(lf)                sum(order_items.price) as product_sales,#(lf)                round(sum(order_items.price) / count(distinct orders.order_id), 2) as avg_product_value_per_order#(lf)        from#(lf)            raw.orders join raw.order_items#(lf)            using(order_id)#(lf)        where orders.order_purchase_timestamp >= '2018-01-01' and orders.order_purchase_timestamp < '2018-09-01' and orders.order_status = 'delivered'#(lf)        group by purchase_day#(lf)        order by delivered_orders desc#(lf)        fetch first 1 row with ties)#(lf)        union all#(lf)        (select#(lf)                'items' as peak_criterion,#(lf)                date_trunc('day', orders.order_purchase_timestamp)::date as purchase_day,#(lf)                count(distinct orders.order_id) as delivered_orders,#(lf)                count(order_items.order_item_id) as items_count,#(lf)                sum(order_items.price) as product_sales,#(lf)                round(sum(order_items.price) / count(distinct orders.order_id), 2) as avg_product_value_per_order#(lf)        from#(lf)            raw.orders join raw.order_items#(lf)            using(order_id)#(lf)        where orders.order_purchase_timestamp >= '2018-01-01' and orders.order_purchase_timestamp < '2018-09-01' and orders.order_status = 'delivered'#(lf)        group by purchase_day#(lf)        order by items_count desc#(lf)        fetch first 1 row with ties)#(lf)        union all#(lf)        (select#(lf)                'sales' as peak_criterion,#(lf)                date_trunc('day', orders.order_purchase_timestamp)::date as purchase_day,#(lf)                count(distinct orders.order_id) as delivered_orders,#(lf)                count(order_items.order_item_id) as items_count,#(lf)                sum(order_items.price) as product_sales,#(lf)                round(sum(order_items.price) / count(distinct orders.order_id), 2) as avg_product_value_per_order#(lf)        from#(lf)            raw.orders join raw.order_items#(lf)            using(order_id)#(lf)        where orders.order_purchase_timestamp >= '2018-01-01' and orders.order_purchase_timestamp < '2018-09-01' and orders.order_status = 'delivered'#(lf)        group by purchase_day#(lf)        order by product_sales desc#(lf)        fetch first 1 row with ties)", null, [EnableFolding=false]),
+			    Labels = Table.AddColumn(Source, "peak_label", each Date.ToText(Date.From([purchase_day]), "yyyy-MM-dd"), type text),
+			    Values = Table.AddColumn(Labels, "peak_value", each if [peak_criterion] = "orders" then [delivered_orders] else if [peak_criterion] = "items" then [items_count] else [product_sales], type number)
+			in Values

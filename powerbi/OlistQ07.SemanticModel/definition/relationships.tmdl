@@ -1,0 +1,5 @@
+relationship 439a0c86-ae66-49d0-8612-1c2cc46cc23d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Запрос1.purchase_month
+	toColumn: LocalDateTable_f27c8d5b-9690-4230-97d0-0b670f2d98da.Date
+

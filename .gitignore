@@ -1,2 +1,8 @@
 /data/raw/
 /TASKS.md
+/Q07_TASK.md
+/AGENTS.md
+/sql/02_monthly_delivery_delays.sql
+/scripts/build_q07_report.py
+/powerbi/**/.pbi/
+/powerbi/**/*.pbix
