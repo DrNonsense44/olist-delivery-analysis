@@ -103,4 +103,16 @@ The scripts can be run independently; this order describes the investigation rat
 2. **Peak months and days** — six charts showing separate maxima by year and metric, with dates and values.
 3. **Year comparison** — January–August totals, average order values, and percentage changes.
 
+#### Monthly overview
+
+![Power BI monthly overview showing delivered orders, items, product sales, and average product value per order](assets/q07_monthly_overview.png)
+
+#### Peak months and days
+
+![Power BI comparison of peak months and days by orders, items, and product sales, including tied daily maxima](assets/q07_peak_months_and_days.png)
+
+#### Year comparison
+
+![Power BI comparison of January–August 2017 and 2018, including order volumes, product sales, and growth rates](assets/q07_year_comparison.png)
+
 **Scope and limitations:** Only delivered orders with matching order-item records are included; periods are based on purchase dates. Peak searches cover the full year 2017 and January–August 2018, so the peaks are not a like-for-like annual comparison. Product sales are not Olist's own revenue or profit. These historical volumes are not a forecast or a staffing calculation: processing times, available capacity, and future demand are not provided.
